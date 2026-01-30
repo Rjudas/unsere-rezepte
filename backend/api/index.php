@@ -14,12 +14,13 @@ $path = trim($path, '/');
 $segments = explode('/', $path);
 $resource = $segments[0] ?? '';
 $id = $segments[1] ?? null;
+$subResource = $segments[2] ?? null;
 
 // Routing Logic
 switch ($resource) {
     case 'recipes':
         require_once 'recipes.php';
-        handleRecipesRequest($id);
+        handleRecipesRequest($id, $subResource);
         break;
 
     case 'tags':

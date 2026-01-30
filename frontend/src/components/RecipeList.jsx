@@ -125,7 +125,7 @@ const RecipeList = ({ isAdmin = false }) => {
                             }}
                         />
                     </Grid>
-                    <Grid item xs={6} md={3}>
+                    <Grid item xs={12} sm={6} md={3}>
                         <FormControl fullWidth size="small">
                             <InputLabel>Kategorie</InputLabel>
                             <Select
@@ -140,7 +140,7 @@ const RecipeList = ({ isAdmin = false }) => {
                             </Select>
                         </FormControl>
                     </Grid>
-                    <Grid item xs={6} md={5}>
+                    <Grid item xs={12} sm={6} md={5}>
                          <FormControl fullWidth size="small">
                             <InputLabel>Tags filtern</InputLabel>
                             <Select
