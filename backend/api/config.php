@@ -14,18 +14,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-// Database Configuration
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'unsere_rezepte'); // Default name, user should change
-define('DB_USER', 'root');           // Default user
-define('DB_PASS', '');               // Default pass
-define('API_KEY', 'secret-123');     // Default API Key
+// Database & API Configuration
+// Try to load secrets from a separate file to keep them secure
+$secretsFile = __DIR__ . '/config.secrets.php';
+if (file_exists($secretsFile)) {
+    include_once $secretsFile;
+}
+
+// Fallback defaults (useful for development if secrets file is missing)
+if (!defined('DB_HOST'))
+    define('DB_HOST', 'localhost');
+if (!defined('DB_NAME'))
+    define('DB_NAME', 'unsere_rezepte');
+if (!defined('DB_USER'))
+    define('DB_USER', 'root');
+if (!defined('DB_PASS'))
+    define('DB_PASS', '');
+if (!defined('API_KEY'))
+    define('API_KEY', 'secret-123');
 
 // Upload Directory
 define('UPLOAD_DIR', __DIR__ . '/../../uploads/recipes/');
 
 // Database Connection
-function getDBConnection() {
+function getDBConnection()
+{
     try {
         $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4";
         $options = [
