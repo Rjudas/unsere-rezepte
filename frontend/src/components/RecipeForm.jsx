@@ -115,12 +115,31 @@ const RecipeForm = () => {
         setError('');
 
         try {
+            // Format ingredient amounts based on unit
+            const formattedIngredients = recipe.ingredients.map(ing => {
+                const unit = ing.unit?.toLowerCase() || '';
+                let amount = ing.amount;
+                
+                // For ml and g: convert to integer (no decimals)
+                if (unit === 'ml' || unit === 'g') {
+                    amount = Math.round(parseFloat(amount) || 0);
+                } 
+                // For other units: round to 1 decimal place
+                else {
+                    amount = Math.round((parseFloat(amount) || 0) * 10) / 10;
+                }
+                
+                return { ...ing, amount };
+            });
+
+            const recipeData = { ...recipe, ingredients: formattedIngredients };
+
             // 1. Save Recipe Data
             let recipeId = id;
             if (isEditMode) {
-                await api.put(`/recipes/${id}`, recipe);
+                await api.put(`/recipes/${id}`, recipeData);
             } else {
-                const res = await api.post('/recipes', recipe);
+                const res = await api.post('/recipes', recipeData);
                 recipeId = res.data.id;
             }
 

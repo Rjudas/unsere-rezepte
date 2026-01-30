@@ -52,27 +52,16 @@ function handleRecipesRequest($id = null, $subResource = null)
 
 function getRecipes($pdo)
 {
-    // Optional filters
-    $sql = "SELECT r.*, GROUP_CONCAT(t.name) as tags 
-            FROM recipes r 
-            LEFT JOIN recipe_tags rt ON r.id = rt.recipe_id 
-            LEFT JOIN tags t ON rt.tag_id = t.id 
-            GROUP BY r.id 
-            ORDER BY r.created_at DESC";
-
-    // Simplification for MVP: Add WHERE clauses if query params present
-    // ...
-
+    // Get all recipes
+    $sql = "SELECT * FROM recipes ORDER BY created_at DESC";
     $stmt = $pdo->query($sql);
     $recipes = $stmt->fetchAll();
 
-    // Process tags string to array
+    // For each recipe, fetch its tags as objects with id and name
     foreach ($recipes as &$recipe) {
-        if ($recipe['tags']) {
-            $recipe['tags'] = explode(',', $recipe['tags']);
-        } else {
-            $recipe['tags'] = [];
-        }
+        $stmtTags = $pdo->prepare("SELECT t.id, t.name FROM tags t JOIN recipe_tags rt ON t.id = rt.tag_id WHERE rt.recipe_id = ?");
+        $stmtTags->execute([$recipe['id']]);
+        $recipe['tags'] = $stmtTags->fetchAll();
     }
 
     echo json_encode($recipes);
